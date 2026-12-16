@@ -549,9 +549,9 @@
     .thumb-box img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
+      object-position: center center;
       display: block;
-      border-radius: 2px;
     }
 
     .plate-frame svg {
@@ -675,6 +675,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
       gap: var(--space-md);
+      align-items: start;
     }
 
     .plate-card {
@@ -712,16 +713,15 @@
     .thumb-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 1 / 1;
-      padding: 6px;
-      box-sizing: border-box;
+      aspect-ratio: 4 / 3;
       border-radius: var(--rounded);
       overflow: hidden;
-      background: #060911;
+      background: var(--background);
       border: var(--hairline);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    }
+
+    .thumb-box.is-portrait {
+      aspect-ratio: 3 / 4;
     }
 
     .thumb-box svg {
@@ -2361,8 +2361,8 @@
 
         html += `
           <button type="button" class="${cls}" onclick="selectPlate('${chKey}', ${i})">
-            <div class="thumb-box">
-              <img src="images/${p.id}.jpg" alt="${p.title}" loading="lazy" style="object-position: ${PLATE_POS[p.id] || '50% 50%'};">
+            <div class="thumb-box${p.portrait ? ` is-portrait` : ``}">
+              <img src="images/${p.id}.jpg" alt="${p.title}" loading="lazy">
               ${p.hasLive ? `<span class="live-thumb-pill">LIVE</span>` : ``}
               <span class="fav-dot">Saved</span>
             </div>
@@ -2413,7 +2413,7 @@
             if (liveLbl) liveLbl.textContent = `LIVE · ON`;
           } else {
             liveBtn.classList.remove(`is-playing`);
-            if (liveLbl) liveLbl.textContent = `LIVE`;
+            if (liveLbl) liveLbl.textContent = `▶ LIVE`;
           }
         } else {
           liveBtn.style.display = `none`;
@@ -2421,9 +2421,9 @@
       }
       if (svgEl) {
         if (isLiveOn) {
-          svgEl.innerHTML = `<video src="images/${p.id}.mp4" poster="images/${p.id}.jpg" autoplay loop muted playsinline style="object-position: ${PLATE_POS[p.id] || '50% 50%'};"></video>`;
+          svgEl.innerHTML = `<video src="images/${p.id}.mp4" poster="images/${p.id}.jpg" autoplay loop muted playsinline onerror="this.outerHTML='<img src=\'images/${p.id}.jpg\' alt=\'${p.title}\'>'"></video>`;
         } else {
-          svgEl.innerHTML = `<img src="images/${p.id}.jpg" alt="${p.title}" style="object-position: ${PLATE_POS[p.id] || '50% 50%'};">`;
+          svgEl.innerHTML = `<img src="images/${p.id}.jpg" alt="${p.title}">`;
         }
       }
       if (tagEl) tagEl.textContent = p.tag;
