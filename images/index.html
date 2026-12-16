@@ -531,27 +531,56 @@
       background: var(--background);
     }
 
-    .plate-frame.is-portrait {
-      aspect-ratio: 3 / 4;
-      width: min(100%, 390px);
-      max-height: none;
-      margin: 0 auto;
+    .plate-frame .media-stage-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
     }
 
-    .plate-frame img {
+    .plate-frame img.ambient-bg,
+    .thumb-box img.ambient-bg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center center;
-      display: block;
-      background: var(--background);
+      filter: blur(22px) brightness(0.42) saturate(1.15);
+      transform: scale(1.18);
+      z-index: 0;
+      pointer-events: none;
     }
-    .thumb-box img {
+
+    .plate-frame img.main-media,
+    .plate-frame video.main-media {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center center;
       display: block;
+    }
+
+    .plate-frame.is-portrait img.main-media,
+    .plate-frame.is-portrait video.main-media {
+      object-fit: contain;
+      filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.55));
+    }
+
+    .thumb-box img.main-media {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    .thumb-box.is-portrait img.main-media {
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
     }
 
     .plate-frame svg {
@@ -720,9 +749,7 @@
       border: var(--hairline);
     }
 
-    .thumb-box.is-portrait {
-      aspect-ratio: 3 / 4;
-    }
+
 
     .thumb-box svg {
       width: 100%;
@@ -1065,14 +1092,7 @@
       animation: shutterAdvance 260ms var(--ease-out);
     }
 
-    .plate-frame video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: center center;
-      display: block;
-      background: var(--background);
-    }
+
 
     .live-toggle-btn {
       position: absolute;
@@ -1276,7 +1296,7 @@
                 <button type="button" class="btn" onclick="stepPlate('ch1', -1)">← Prev</button>
                 <button type="button" class="btn" onclick="stepPlate('ch1', 1)">Next →</button>
               </div>
-              <button type="button" class="btn" id="ch1-fav-btn" onclick="toggleCurrentFavorite('ch1')">Save Plate</button>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch1-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch1')">▶ Play Live</button><button type="button" class="btn" id="ch1-fav-btn" onclick="toggleCurrentFavorite('ch1')">Save Plate</button></div>
             </div>
           </div>
         </div>
@@ -1400,7 +1420,7 @@
                 <button type="button" class="btn" onclick="stepPlate('ch2', -1)">← Prev</button>
                 <button type="button" class="btn" onclick="stepPlate('ch2', 1)">Next →</button>
               </div>
-              <button type="button" class="btn" id="ch2-fav-btn" onclick="toggleCurrentFavorite('ch2')">Save Study</button>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch2-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch2')">▶ Play Live</button><button type="button" class="btn" id="ch2-fav-btn" onclick="toggleCurrentFavorite('ch2')">Save Study</button></div>
             </div>
           </div>
         </div>
@@ -1489,7 +1509,7 @@
                 <button type="button" class="btn" onclick="stepPlate('ch3', -1)">← Prev</button>
                 <button type="button" class="btn" onclick="stepPlate('ch3', 1)">Next →</button>
               </div>
-              <button type="button" class="btn" id="ch3-fav-btn" onclick="toggleCurrentFavorite('ch3')">Save Plate</button>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch3-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch3')">▶ Play Live</button><button type="button" class="btn" id="ch3-fav-btn" onclick="toggleCurrentFavorite('ch3')">Save Plate</button></div>
             </div>
           </div>
         </div>
@@ -2362,8 +2382,9 @@
         html += `
           <button type="button" class="${cls}" onclick="selectPlate('${chKey}', ${i})">
             <div class="thumb-box${p.portrait ? ` is-portrait` : ``}">
-              <img src="images/${p.id}.jpg" alt="${p.title}" loading="lazy">
-              ${p.hasLive ? `<span class="live-thumb-pill">LIVE</span>` : ``}
+              ${p.portrait ? `<img class="ambient-bg" src="images/${p.id}.jpg" alt="" aria-hidden="true" loading="lazy">` : ``}
+              <img class="main-media" src="images/${p.id}.jpg" alt="${p.title}" loading="lazy">
+              ${p.hasLive ? `<span class="live-thumb-pill">▶ LIVE</span>` : ``}
               <span class="fav-dot">Saved</span>
             </div>
             <div class="card-body">
@@ -2404,13 +2425,14 @@
       }
       var liveBtn = document.getElementById(chKey + `-live-btn`);
       var liveLbl = document.getElementById(chKey + `-live-label`);
+      var liveCtrlBtn = document.getElementById(chKey + `-live-ctrl-btn`);
       var isLiveOn = !!(p.hasLive && appState.livePlaying && appState.livePlaying[chKey]);
       if (liveBtn) {
         if (p.hasLive) {
           liveBtn.style.display = `inline-flex`;
           if (isLiveOn) {
             liveBtn.classList.add(`is-playing`);
-            if (liveLbl) liveLbl.textContent = `LIVE · ON`;
+            if (liveLbl) liveLbl.textContent = `■ LIVE ON`;
           } else {
             liveBtn.classList.remove(`is-playing`);
             if (liveLbl) liveLbl.textContent = `▶ LIVE`;
@@ -2419,11 +2441,26 @@
           liveBtn.style.display = `none`;
         }
       }
-      if (svgEl) {
-        if (isLiveOn) {
-          svgEl.innerHTML = `<video src="images/${p.id}.mp4" poster="images/${p.id}.jpg" autoplay loop muted playsinline onerror="this.outerHTML='<img src=\'images/${p.id}.jpg\' alt=\'${p.title}\'>'"></video>`;
+      if (liveCtrlBtn) {
+        if (p.hasLive) {
+          liveCtrlBtn.style.display = `inline-flex`;
+          if (isLiveOn) {
+            liveCtrlBtn.classList.add(`btn-active`);
+            liveCtrlBtn.textContent = `■ Stop Live`;
+          } else {
+            liveCtrlBtn.classList.remove(`btn-active`);
+            liveCtrlBtn.textContent = `▶ Play Live`;
+          }
         } else {
-          svgEl.innerHTML = `<img src="images/${p.id}.jpg" alt="${p.title}">`;
+          liveCtrlBtn.style.display = `none`;
+        }
+      }
+      if (svgEl) {
+        var ambientHtml = p.portrait ? `<img class="ambient-bg" src="images/${p.id}.jpg" alt="" aria-hidden="true">` : ``;
+        if (isLiveOn) {
+          svgEl.innerHTML = `<div class="media-stage-inner">${ambientHtml}<video class="main-media" src="images/${p.id}.mp4" poster="images/${p.id}.jpg" autoplay loop muted playsinline></video></div>`;
+        } else {
+          svgEl.innerHTML = `<div class="media-stage-inner">${ambientHtml}<img class="main-media" src="images/${p.id}.jpg" alt="${p.title}"></div>`;
         }
       }
       if (tagEl) tagEl.textContent = p.tag;
