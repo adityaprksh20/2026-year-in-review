@@ -549,8 +549,9 @@
     .thumb-box img {
       width: 100%;
       height: 100%;
-      object-fit: cover;
+      object-fit: contain;
       display: block;
+      border-radius: 2px;
     }
 
     .plate-frame svg {
@@ -711,11 +712,16 @@
     .thumb-box {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 1 / 1;
+      padding: 6px;
+      box-sizing: border-box;
       border-radius: var(--rounded);
       overflow: hidden;
-      background: var(--background);
+      background: #060911;
       border: var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .thumb-box svg {
@@ -1614,7 +1620,7 @@
           fieldNote: `Unclimbed by law and unmistakable by silhouette, Machapuchare anchored the first morning in Pokhara—granite facets catching crisp altitude light before valley cloud rose to veil the flank.`,
           light: `High-altitude morning clarity`,
           source: `20260513_110515.heic`,
-          portrait: true,
+          portrait: false,
           art: `machapuchare`
         },
         {
@@ -1666,7 +1672,7 @@
           fieldNote: `Centuries of Newari joinery along the historic trans-Himalayan trade trail—intricate wooden screens darkened by altitude sun and seasonal rains.`,
           light: `Raking afternoon stone light`,
           source: `May 2026 Bandipur Series`,
-          portrait: false,
+          portrait: true,
           art: `carvedHeritage`
         },
         {
@@ -1692,7 +1698,7 @@
           fieldNote: `Across time zones and years apart, an old friendship resumed mid-sentence in Nepal—marked by three small flags side by side on the table: Nepal, India, and Russia.`,
           light: `Warm café tungsten`,
           source: `May 2026 Reunion Frame`,
-          portrait: false,
+          portrait: true,
           art: `threeFlags`
         }
       ],
@@ -1734,7 +1740,7 @@
           fieldNote: `Captured on a warm June evening—the monumental sandstone arch holding the crisp three-band tricolor glow against humid summer darkness.`,
           light: `Tricolor Floodlight Array`,
           source: `June 2026 Night Series`,
-          portrait: false,
+          portrait: true,
           art: `indiaGate`
         },
         {
