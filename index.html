@@ -531,24 +531,56 @@
       background: var(--background);
     }
 
-    .plate-frame.is-portrait {
-      aspect-ratio: 4 / 4.4;
-      max-height: 460px;
-    }
-
-
-    .plate-frame img {
+    .plate-frame .media-stage-inner {
+      position: relative;
       width: 100%;
       height: 100%;
-      object-fit: contain;
-      display: block;
-      background: var(--background);
+      overflow: hidden;
     }
-    .thumb-box img {
+
+    .plate-frame img.ambient-bg,
+    .thumb-box img.ambient-bg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
+      filter: blur(22px) brightness(0.42) saturate(1.15);
+      transform: scale(1.18);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .plate-frame img.main-media,
+    .plate-frame video.main-media {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
       display: block;
+    }
+
+    .plate-frame.is-portrait img.main-media,
+    .plate-frame.is-portrait video.main-media {
+      object-fit: contain;
+      filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.55));
+    }
+
+    .thumb-box img.main-media {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center center;
+      display: block;
+    }
+
+    .thumb-box.is-portrait img.main-media {
+      object-fit: contain;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.5));
     }
 
     .plate-frame svg {
@@ -672,6 +704,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
       gap: var(--space-md);
+      align-items: start;
     }
 
     .plate-card {
@@ -715,6 +748,8 @@
       background: var(--background);
       border: var(--hairline);
     }
+
+
 
     .thumb-box svg {
       width: 100%;
@@ -1052,9 +1087,82 @@
       100% { opacity: 1; transform: scale(1); }
     }
 
-    .plate-frame.is-advancing img {
+    .plate-frame.is-advancing img,
+    .plate-frame.is-advancing video {
       animation: shutterAdvance 260ms var(--ease-out);
     }
+
+
+
+    .live-toggle-btn {
+      position: absolute;
+      top: var(--space-sm);
+      right: var(--space-sm);
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--rounded-full);
+      border: 1px solid rgba(223, 170, 91, 0.55);
+      background: rgba(10, 16, 29, 0.82);
+      color: var(--primary);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+
+    .live-toggle-btn:hover {
+      border-color: var(--primary);
+      background: rgba(23, 36, 60, 0.92);
+    }
+
+    .live-toggle-btn.is-playing {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1.5px solid currentColor;
+      position: relative;
+      display: inline-block;
+    }
+
+    .live-toggle-btn.is-playing .live-dot {
+      background: currentColor;
+      animation: livePulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .live-thumb-pill {
+      position: absolute;
+      bottom: var(--space-xs);
+      left: var(--space-xs);
+      background: rgba(10, 16, 29, 0.82);
+      color: var(--primary);
+      border: 1px solid rgba(223, 170, 91, 0.45);
+      border-radius: var(--rounded);
+      padding: 2px 6px;
+      font-family: var(--font-label);
+      font-size: 0.625rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
 
   </style>
 </head>
@@ -1154,6 +1262,7 @@
           <div class="plate-stage">
             <div class="plate-frame" id="ch1-stage-frame">
               <div id="ch1-stage-svg" style="width:100%;height:100%;"></div>
+              <button type="button" class="live-toggle-btn" id="ch1-live-btn" style="display:none;" onclick="toggleLivePlate('ch1')"><span class="live-dot"></span><span id="ch1-live-label">LIVE</span></button>
               <span class="plate-corner-tag" id="ch1-stage-tag">Plate 1.1</span>
               <span class="plate-corner-dim" id="ch1-stage-dim">May 2026</span>
             </div>
@@ -1187,7 +1296,7 @@
                 <button type="button" class="btn" onclick="stepPlate('ch1', -1)">← Prev</button>
                 <button type="button" class="btn" onclick="stepPlate('ch1', 1)">Next →</button>
               </div>
-              <button type="button" class="btn" id="ch1-fav-btn" onclick="toggleCurrentFavorite('ch1')">Save Plate</button>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch1-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch1')">▶ Play Live</button><button type="button" class="btn" id="ch1-fav-btn" onclick="toggleCurrentFavorite('ch1')">Save Plate</button></div>
             </div>
           </div>
         </div>
@@ -1277,6 +1386,7 @@
           <div class="plate-stage">
             <div class="plate-frame" id="ch2-stage-frame">
               <div id="ch2-stage-svg" style="width:100%;height:100%;"></div>
+              <button type="button" class="live-toggle-btn" id="ch2-live-btn" style="display:none;" onclick="toggleLivePlate('ch2')"><span class="live-dot"></span><span id="ch2-live-label">LIVE</span></button>
               <span class="plate-corner-tag" id="ch2-stage-tag">Study 2.1</span>
               <span class="plate-corner-dim" id="ch2-stage-dim">May 2026</span>
             </div>
@@ -1310,7 +1420,7 @@
                 <button type="button" class="btn" onclick="stepPlate('ch2', -1)">← Prev</button>
                 <button type="button" class="btn" onclick="stepPlate('ch2', 1)">Next →</button>
               </div>
-              <button type="button" class="btn" id="ch2-fav-btn" onclick="toggleCurrentFavorite('ch2')">Save Study</button>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch2-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch2')">▶ Play Live</button><button type="button" class="btn" id="ch2-fav-btn" onclick="toggleCurrentFavorite('ch2')">Save Study</button></div>
             </div>
           </div>
         </div>
@@ -1365,6 +1475,7 @@
           <div class="plate-stage">
             <div class="plate-frame" id="ch3-stage-frame">
               <div id="ch3-stage-svg" style="width:100%;height:100%;"></div>
+              <button type="button" class="live-toggle-btn" id="ch3-live-btn" style="display:none;" onclick="toggleLivePlate('ch3')"><span class="live-dot"></span><span id="ch3-live-label">LIVE</span></button>
               <span class="plate-corner-tag" id="ch3-stage-tag">Plate I</span>
               <span class="plate-corner-dim" id="ch3-stage-dim">Feb 2026</span>
             </div>
@@ -1398,7 +1509,7 @@
                 <button type="button" class="btn" onclick="stepPlate('ch3', -1)">← Prev</button>
                 <button type="button" class="btn" onclick="stepPlate('ch3', 1)">Next →</button>
               </div>
-              <button type="button" class="btn" id="ch3-fav-btn" onclick="toggleCurrentFavorite('ch3')">Save Plate</button>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch3-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch3')">▶ Play Live</button><button type="button" class="btn" id="ch3-fav-btn" onclick="toggleCurrentFavorite('ch3')">Save Plate</button></div>
             </div>
           </div>
         </div>
@@ -1525,11 +1636,11 @@
           date: `May 13, 2026`,
           location: `Pokhara, Nepal · 11:05`,
           title: `Machapuchare at First Light`,
-          caption: `The sacred twin-peaked Fishtail crest emerging above high morning haze.`,
-          fieldNote: `Unclimbed by law and unmistakable by silhouette, Machapuchare anchored the first morning in Pokhara—granite facets catching crisp altitude light before valley cloud rose to veil the flank.`,
+          caption: `Waking up in Pokhara to see the sacred Fishtail peak break through the morning haze.`,
+          fieldNote: `At 6:00 AM the valley was still wrapped in mist, and then Machapuchare’s twin granite ridges caught the first gold light—sharp, unclimbed, and completely still before the clouds rolled back in.`,
           light: `High-altitude morning clarity`,
           source: `20260513_110515.heic`,
-          portrait: true,
+          portrait: false,
           art: `machapuchare`
         },
         {
@@ -1538,8 +1649,8 @@
           date: `May 2026`,
           location: `Phewa Valley, Pokhara`,
           title: `Phewa Valley & Still Water`,
-          caption: `Terraced hills stepping down to lake mist and moored wooden boats.`,
-          fieldNote: `Looking across Phewa Valley toward terraced slopes and lake stillness. Between monsoon humidity below and thin mountain air above, the whole basin felt suspended in quiet relief.`,
+          caption: `Terraced hills stepping down to lake mist where wooden boats waited along the shore.`,
+          fieldNote: `Standing above Phewa Valley felt like watching the landscape exhale—monsoon humidity hanging low over the water while terraced green slopes climbed into cool mountain air.`,
           light: `Soft valley mist & diffused sun`,
           source: `May 2026 Pokhara Series`,
           portrait: false,
@@ -1551,8 +1662,8 @@
           date: `May 13, 2026`,
           location: `Bandipur Bazaar · 19:07`,
           title: `Hilltop Window View`,
-          caption: `A carved timber balcony framing misty green hills from inside the lodge.`,
-          fieldNote: `Evening settled cleanly along Bandipur’s car-free stone spine. With zero traffic noise, every shuttered shopfront and warm doorway glow held the street in unhurried stillness.`,
+          caption: `Pushing open a carved timber balcony to find misty green hills right outside the lodge.`,
+          fieldNote: `No alarm clock needed here: just heavy wooden shutters swinging wide onto layered valley fog, wet leaves, and the quiet hum of a hillside town waking up.`,
           light: `Cobalt dusk & warm doorways`,
           source: `20260513_190747.heic`,
           portrait: true,
@@ -1564,8 +1675,8 @@
           date: `May 14, 2026`,
           location: `Bandipur · 18:48`,
           title: `Wood-Paneled Cabin Arrival`,
-          caption: `Warm timber beams and golden wall silhouettes settling into Pokhara.`,
-          fieldNote: `Exposed specifically for the bright core of the oil wick so the hammered brass rim gleamed while timber and masonry fell away into near-black dusk.`,
+          caption: `Stepping into a warm timber-beamed cabin in Pokhara as golden afternoon light slid across the walls.`,
+          fieldNote: `After hours on mountain roads, the wood-paneled room felt like a refuge—low sunbeams cutting across dark beams and turning an ordinary rest stop into a quiet portrait of stillness.`,
           light: `Single candle-warm oil flame`,
           source: `20260514_184820.heic`,
           portrait: true,
@@ -1577,11 +1688,11 @@
           date: `May 2026`,
           location: `Old Quarter, Bandipur`,
           title: `Carved Newari Heritage`,
-          caption: `Hand-chiselled lattice windows, roof struts, and aged brick arches.`,
-          fieldNote: `Centuries of Newari joinery along the historic trans-Himalayan trade trail—intricate wooden screens darkened by altitude sun and seasonal rains.`,
+          caption: `Centuries-old Newari lattice windows and weathered brick arches along Bandipur’s quiet trail.`,
+          fieldNote: `Every doorframe in Bandipur seemed hand-carved to slow you down—darkened timber struts and intricate wooden screens holding onto stories from the old trans-Himalayan trade route.`,
           light: `Raking afternoon stone light`,
           source: `May 2026 Bandipur Series`,
-          portrait: false,
+          portrait: true,
           art: `carvedHeritage`
         },
         {
@@ -1590,8 +1701,8 @@
           date: `May 2026`,
           location: `En Route · Nepal`,
           title: `The Camera Portrait`,
-          caption: `Turning the lens inward mid-journey—photographer and viewfinder together.`,
-          fieldNote: `Most travel albums erase the person holding the camera. This frame paused long enough to put the witness, the strap, and the glass inside the story itself.`,
+          caption: `Turning the lens inward mid-trip so the person behind the camera finally enters the frame.`,
+          fieldNote: `Travel albums usually erase whoever is holding the camera. Halfway through Nepal, I paused to put the strap, the glass, and the witness into the story too.`,
           light: `Natural window/travel light`,
           source: `May 2026 Portrait Frame`,
           portrait: true,
@@ -1603,11 +1714,11 @@
           date: `May 2026`,
           location: `Reunion Table · Nepal`,
           title: `Nepal, India & Russia Over One Table`,
-          caption: `Reuniting with an old friend from Russia beside three miniature flags.`,
-          fieldNote: `Across time zones and years apart, an old friendship resumed mid-sentence in Nepal—marked by three small flags side by side on the table: Nepal, India, and Russia.`,
+          caption: `Three miniature flags—Nepal, India, and Russia—marking an overdue reunion over one table.`,
+          fieldNote: `After years apart and different time zones, an old friendship picked up mid-sentence in Nepal. Three tiny flags sat between our cups like a quiet timestamp of how far we had both traveled to meet.`,
           light: `Warm café tungsten`,
           source: `May 2026 Reunion Frame`,
-          portrait: false,
+          portrait: true,
           art: `threeFlags`
         }
       ],
@@ -1618,8 +1729,8 @@
           date: `May 2026`,
           location: `Bandipur Lanes · After Dark`,
           title: `Bandipur’s Lantern Streets`,
-          caption: `Amber wall lanterns pooling across rain-worn stone after sundown.`,
-          fieldNote: `Where the travel chapter crossed into night photography: steep alleyways lit only by warm wall sconces, letting deep shadow frame every arch and cornice.`,
+          caption: `Rain-slicked cobblestones glowing under Bandipur’s amber wall lanterns after sundown.`,
+          fieldNote: `Once the day-trippers left, Bandipur belonged to its streetlamps. Warm 1800K pools of light spilled across wet stone steps, turning an empty alley into a quiet nocturnal stage.`,
           light: `1800K Amber Street Lanterns`,
           source: `Bandipur Night Walk`,
           portrait: true,
@@ -1627,12 +1738,13 @@
         },
         {
           id: `ch2-2`,
+          hasLive: true,
           tag: `Study 2.2`,
           date: `2026`,
           location: `Mehrauli, New Delhi`,
           title: `Kartavya Path Fountain at Dusk`,
-          caption: `Tiered sandstone basins and evening reflections facing the central arch.`,
-          fieldNote: `Standing close to the base and tilting upward turns 73 meters of carved sandstone ribs into a glowing vertical column suspended in ink-black sky.`,
+          caption: `Tiered sandstone fountains catching evening reflections along Kartavya Path at dusk.`,
+          fieldNote: `Right at blue hour, the sandstone basins began to mirror the sky while rising water jets caught the first warm floodlights—one of those rare city moments where everything slows down for a second.`,
           light: `Architectural Warm Uplight`,
           source: `Delhi Nocturnes`,
           portrait: true,
@@ -1644,11 +1756,11 @@
           date: `June 2026`,
           location: `Kartavya Path, New Delhi`,
           title: `Tricolor-Lit India Gate`,
-          caption: `Saffron, white, and emerald floodlights sweeping across the June night arch.`,
-          fieldNote: `Captured on a warm June evening—the monumental sandstone arch holding the crisp three-band tricolor glow against humid summer darkness.`,
+          caption: `Saffron, white, and emerald floodlights sweeping across India Gate on a warm June night.`,
+          fieldNote: `Stepping back into the humid summer dark, the 42-meter sandstone arch lit up in crisp tricolor bands—holding steady against the night sky while traffic streamed past out of frame.`,
           light: `Tricolor Floodlight Array`,
           source: `June 2026 Night Series`,
-          portrait: false,
+          portrait: true,
           art: `indiaGate`
         },
         {
@@ -1657,8 +1769,8 @@
           date: `Nov 26, 2026`,
           location: `Night Sky · Lunar Study`,
           title: `Illuminated Dome & Full Moon`,
-          caption: `Grand colonnade lit in warm gold beneath a rising November moon.`,
-          fieldNote: `Late November’s rare clear horizon delivered crisp lunar detail—bright highland rims and dark basalt seas balanced in one clean exposure.`,
+          caption: `A golden-lit colonnade beneath a rising November moon—where architecture meets lunar silver.`,
+          fieldNote: `On a clear late-November evening, warm golden uplights on the dome balanced against the cool silver of a rising full moon—two completely different light temperatures sharing one quiet frame.`,
           light: `Reflected Lunar Sunlight`,
           source: `Adobe Express · 26 Nov 2026`,
           portrait: false,
@@ -1670,8 +1782,8 @@
           date: `Dec 8, 2026`,
           location: `Composite Darkroom · Dec 2026`,
           title: `Misty River & Full Moon`,
-          caption: `A lone boat drifting across mirror-still December mist beneath the full moon.`,
-          fieldNote: `December pushed the nocturnes into deliberate composite craft—blending dark water reflections, an illuminated dome silhouette, and an oversized silver moon into cohesive night stories.`,
+          caption: `A lone wooden boat drifting across mirror-still December mist beneath an oversized full moon.`,
+          fieldNote: `In December, I took the night study one step further—blending still river mist, a drifting silhouette, and a luminous full moon into a single composite nocturne to close out the dark-sky roll.`,
           light: `Composite Moonlight & Water Glow`,
           source: `Adobe Express · 08 Dec 2026`,
           portrait: false,
@@ -1681,29 +1793,31 @@
       ch3: [
         {
           id: `ch3-1`,
+          hasLive: true,
           tag: `Plate I`,
           date: `Feb 2026`,
           season: `early`,
           seasonLabel: `Feb 2026`,
           location: `February 2026 · Album Opener`,
           title: `Tabby Kitten Face`,
-          caption: `Amber eyes, crisp mackerel stripes, and sunlit whiskers opening the year.`,
-          fieldNote: `The very first frame of the 2026 album—an unhurried close-up where a young tabby kitten met the lens eye to eye in soft February morning light.`,
+          caption: `A wide-eyed tabby kitten meeting the lens on a wooden bench—the frame that opened 2026.`,
+          fieldNote: `The very first photo of the year’s album: a curious February kitten tucked onto a weathered plank, whiskers lit by soft morning sun and amber eyes locked straight onto the glass.`,
           light: `Felis catus`,
-          source: `Close portrait · IMG_4596`,
+          source: `Close portrait · IMG_4595`,
           portrait: true,
           art: `kitten`
         },
         {
           id: `ch3-2`,
+          hasLive: true,
           tag: `Plate II`,
           date: `Garden Study`,
           season: `early`,
           seasonLabel: `Garden`,
           location: `Botanical Bract · Macro`,
           title: `Garden Snail on Ginger Bract`,
-          caption: `A glossy-shelled snail extending its eye stalks along a fresh green flower bud.`,
-          fieldNote: `Framed between white blossoms and layered green bracts, the spiral shell caught soft diffused daylight while the snail felt its way along the ridge.`,
+          caption: `A glossy garden snail stretching its eye stalks along a fresh green ginger bract.`,
+          fieldNote: `Tucked between white petals and layered green leaves, the snail moved in slow motion—its spiral shell catching diffused daylight as it felt its way along the ridge of the bud.`,
           light: `Gastropoda`,
           source: `~14 mm shell · IMG_3914`,
           portrait: true,
@@ -1711,14 +1825,15 @@
         },
         {
           id: `ch3-3`,
+          hasLive: true,
           tag: `Plate III`,
           date: `Sep 2026`,
           season: `autumn`,
           seasonLabel: `Sep 2026`,
           location: `September 2026 · Hand-Held`,
           title: `Fingertip Jumping Spider`,
-          caption: `Curious salticid balanced on fingerprint ridges, four front eyes locked on glass.`,
-          fieldNote: `Using a fingertip as a natural scale bar shows just how small it was—barely five millimeters long, yet rotating its head toward the front element with unmistakable curiosity.`,
+          caption: `A five-millimeter jumping spider balanced on my fingertip, all four front eyes locked on the lens.`,
+          fieldNote: `Holding still while a tiny salticid explored my fingerprint gave instant scale to the shot—barely the size of a grain of rice, yet tilting its head toward the camera with unmistakable curiosity.`,
           light: `Salticidae`,
           source: `~5 mm body length`,
           portrait: true,
@@ -1731,9 +1846,9 @@
           season: `autumn`,
           seasonLabel: `Oct 2026`,
           location: `Motorbike Console · 94,899 km`,
-          title: `The Speedometer Lizard (“94,899 km & counting”)`,
-          caption: `A sun-basking garden lizard perched across an odometer frozen on 94,899 km.`,
-          fieldNote: `Walked out to the motorbike in October to find a garden lizard warming itself squarely on the speedometer—with the mechanical mileage counter poised at 94,899 km & counting.`,
+          title: `The Speedometer Co-Pilot (“94,899 km & counting”)`,
+          caption: `An uninvited scaly co-pilot basking squarely across my motorbike’s 94,899 km odometer.`,
+          fieldNote: `Walked out to the bike in October to find a garden lizard already in the driver’s seat—sunbathing right on top of the speedometer needle with the mileage frozen at 94,899 km & counting.`,
           light: `Calotes versicolor`,
           source: `Console · 94,899 km`,
           portrait: false,
@@ -1747,8 +1862,8 @@
           seasonLabel: `Dec 2026`,
           location: `December Winter Sun`,
           title: `Peacock Pansy Butterfly`,
-          caption: `Warm tangerine wings stamped with twin violet-and-obsidian eyespots.`,
-          fieldNote: `December sun opened the dorsal wings completely—revealing bold ochre scales and four concentric peacock eyespots built to startle predators at a glance.`,
+          caption: `December winter sun opening a Peacock Pansy’s tangerine wings and twin violet eyespots.`,
+          fieldNote: `For a few seconds in crisp winter light, the butterfly flattened its wings completely—showing off burnt-orange scales and four concentric peacock eyespots built to startle predators at a glance.`,
           light: `Junonia almana`,
           source: `~55 mm wingspan`,
           portrait: false,
@@ -1762,8 +1877,8 @@
           seasonLabel: `Dec 2026`,
           location: `December Botanical Macro`,
           title: `Iridescent Bottle Fly`,
-          caption: `Emerald-armored thorax and copper compound eyes catching low winter light.`,
-          fieldNote: `Up close, even a common winter fly looks forged from brushed emerald and burnt copper—every thoracic bristle and translucent wing vein sharp in angled sunlight.`,
+          caption: `Up close, an ordinary winter fly turns into brushed emerald armor and burnt-copper eyes.`,
+          fieldNote: `Angled December sunlight hit this bottle fly at just the right tilt—lighting up metallic green plates, fine bristles, and translucent wing veins that you’d completely miss at walking speed.`,
           light: `Calliphoridae · Lucilia`,
           source: `~8 mm macro`,
           portrait: false,
@@ -1777,8 +1892,8 @@
           seasonLabel: `Dec 2026`,
           location: `December Leaf Margin`,
           title: `Green Lynx Spider`,
-          caption: `Translucent lime legs armed with fine black spines along a winter leaf.`,
-          fieldNote: `Closing the field guide in December: an ambush predator nearly indistinguishable from the leaf stem until its crisp black leg spines catch the backlight.`,
+          caption: `A translucent green lynx spider hiding in plain sight along a winter leaf stem.`,
+          fieldNote: `Closing out the year’s field guide in December: an ambush spider so perfectly matched to the leaf that only its fine black leg spines gave it away against the afternoon backlight.`,
           light: `Oxyopidae · Peucetia`,
           source: `~12 mm macro`,
           portrait: false,
@@ -1796,6 +1911,7 @@
       favFilterOnly: false,
       ch3Filter: `all`,
       selected: { ch1: 0, ch2: 0, ch3: 0 },
+      livePlaying: { ch1: false, ch2: false, ch3: false },
       favorites: [],
       reflectionNote: ``
     };
@@ -2218,6 +2334,28 @@
     // =========================================================================
     // RENDER FUNCTIONS
     // =========================================================================
+    var PLATE_POS = {
+      'ch1-1': '50% 50%',
+      'ch1-2': '50% 50%',
+      'ch1-3': '50% 52%',
+      'ch1-4': '50% 62%',
+      'ch1-5': '50% 45%',
+      'ch1-6': '50% 35%',
+      'ch1-7': '50% 55%',
+      'ch2-1': '50% 55%',
+      'ch2-2': '50% 48%',
+      'ch2-3': '50% 45%',
+      'ch2-4': '50% 42%',
+      'ch2-5': '50% 50%',
+      'ch3-1': '50% 34%',
+      'ch3-2': '50% 48%',
+      'ch3-3': '50% 72%',
+      'ch3-4': '50% 50%',
+      'ch3-5': '50% 50%',
+      'ch3-6': '50% 50%',
+      'ch3-7': '50% 50%'
+    };
+
     function renderChapterGrid(chKey) {
       var grid = document.getElementById(chKey + `-grid`);
       if (!grid) return;
@@ -2243,8 +2381,10 @@
 
         html += `
           <button type="button" class="${cls}" onclick="selectPlate('${chKey}', ${i})">
-            <div class="thumb-box">
-              <img src="images/${p.id}.jpg" alt="${p.title}" loading="lazy">
+            <div class="thumb-box${p.portrait ? ` is-portrait` : ``}">
+              ${p.portrait ? `<img class="ambient-bg" src="images/${p.id}.jpg" alt="" aria-hidden="true" loading="lazy">` : ``}
+              <img class="main-media" src="images/${p.id}.jpg" alt="${p.title}" loading="lazy">
+              ${p.hasLive ? `<span class="live-thumb-pill">▶ LIVE</span>` : ``}
               <span class="fav-dot">Saved</span>
             </div>
             <div class="card-body">
@@ -2283,7 +2423,46 @@
         if (p.portrait) frameEl.classList.add(`is-portrait`);
         else frameEl.classList.remove(`is-portrait`);
       }
-      if (svgEl) svgEl.innerHTML = `<img src="images/${p.id}.jpg" alt="${p.title}">`;
+      var liveBtn = document.getElementById(chKey + `-live-btn`);
+      var liveLbl = document.getElementById(chKey + `-live-label`);
+      var liveCtrlBtn = document.getElementById(chKey + `-live-ctrl-btn`);
+      var isLiveOn = !!(p.hasLive && appState.livePlaying && appState.livePlaying[chKey]);
+      if (liveBtn) {
+        if (p.hasLive) {
+          liveBtn.style.display = `inline-flex`;
+          if (isLiveOn) {
+            liveBtn.classList.add(`is-playing`);
+            if (liveLbl) liveLbl.textContent = `■ LIVE ON`;
+          } else {
+            liveBtn.classList.remove(`is-playing`);
+            if (liveLbl) liveLbl.textContent = `▶ LIVE`;
+          }
+        } else {
+          liveBtn.style.display = `none`;
+        }
+      }
+      if (liveCtrlBtn) {
+        if (p.hasLive) {
+          liveCtrlBtn.style.display = `inline-flex`;
+          if (isLiveOn) {
+            liveCtrlBtn.classList.add(`btn-active`);
+            liveCtrlBtn.textContent = `■ Stop Live`;
+          } else {
+            liveCtrlBtn.classList.remove(`btn-active`);
+            liveCtrlBtn.textContent = `▶ Play Live`;
+          }
+        } else {
+          liveCtrlBtn.style.display = `none`;
+        }
+      }
+      if (svgEl) {
+        var ambientHtml = p.portrait ? `<img class="ambient-bg" src="images/${p.id}.jpg" alt="" aria-hidden="true">` : ``;
+        if (isLiveOn) {
+          svgEl.innerHTML = `<div class="media-stage-inner">${ambientHtml}<video class="main-media" src="images/${p.id}.mp4" poster="images/${p.id}.jpg" autoplay loop muted playsinline></video></div>`;
+        } else {
+          svgEl.innerHTML = `<div class="media-stage-inner">${ambientHtml}<img class="main-media" src="images/${p.id}.jpg" alt="${p.title}"></div>`;
+        }
+      }
       if (tagEl) tagEl.textContent = p.tag;
       if (dimEl) dimEl.textContent = p.date;
       if (locEl) locEl.textContent = p.location;
@@ -2436,8 +2615,14 @@
       }
     }
 
+    function toggleLivePlate(chKey) {
+      appState.livePlaying[chKey] = !appState.livePlaying[chKey];
+      renderInspector(chKey);
+    }
+
     function selectPlate(chKey, idx) {
       appState.selected[chKey] = idx;
+      appState.livePlaying[chKey] = false;
       renderInspector(chKey);
       var fEl = document.getElementById(chKey + `-stage-frame`);
       if (fEl) {
