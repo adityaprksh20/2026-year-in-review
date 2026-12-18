@@ -514,27 +514,12 @@
         grid-template-columns: 1fr;
         gap: var(--space-md);
       }
-      .inspector-notes {
-        display: contents;
-      }
-      .plate-stage {
-        order: 1;
-      }
-      .inspector-controls {
-        order: 2;
-        padding-top: 0;
-        border-top: none;
-        padding-bottom: var(--space-sm);
-        border-bottom: var(--hairline);
-      }
-      .inspector-head {
-        order: 3;
-      }
-      .field-note-box {
-        order: 4;
-      }
-      .spec-list {
-        order: 5;
+    }
+
+    @media (max-width: 760px) {
+      .inspector-grid {
+        grid-template-columns: 1fr;
+        gap: var(--space-md);
       }
     }
 
@@ -643,7 +628,7 @@
     .inspector-notes {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: flex-start;
       gap: var(--space-md);
     }
 
@@ -713,8 +698,7 @@
       align-items: center;
       justify-content: space-between;
       gap: var(--space-sm);
-      padding-top: var(--space-sm);
-      border-top: var(--hairline);
+      padding-top: 2px;
     }
 
     .nav-pair {
@@ -1289,13 +1273,20 @@
               <span class="plate-corner-tag" id="ch1-stage-tag">Plate 1.1</span>
               <span class="plate-corner-dim" id="ch1-stage-dim">May 2026</span>
             </div>
+            <div class="inspector-controls">
+              <div class="nav-pair">
+                <button type="button" class="btn" onclick="stepPlate('ch1', -1)">← Prev</button>
+                <button type="button" class="btn" onclick="stepPlate('ch1', 1)">Next →</button>
+              </div>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch1-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch1')">▶ Play Live</button><button type="button" class="btn" id="ch1-fav-btn" onclick="toggleCurrentFavorite('ch1')">Save Plate</button></div>
+            </div>
           </div>
 
           <div class="inspector-notes">
             <div class="inspector-head">
               <span class="coord-label" id="ch1-note-loc">Pokhara, Nepal · May 13, 2026</span>
               <h3 class="inspector-title" id="ch1-note-title">Machapuchare at First Light</h3>
-              <p class="prose" id="ch1-note-desc">Loading plate…</p>
+              <p class="prose" id="ch1-note-desc">Machapuchare playing hide-and-seek behind blue valley mist while foreground leaves try to steal focus.</p>
             </div>
 
             <div class="field-note-box" id="ch1-field-note-box">
@@ -1313,14 +1304,6 @@
                 <dd id="ch1-note-source">20260513_110515</dd>
               </div>
             </dl>
-
-            <div class="inspector-controls">
-              <div class="nav-pair">
-                <button type="button" class="btn" onclick="stepPlate('ch1', -1)">← Prev</button>
-                <button type="button" class="btn" onclick="stepPlate('ch1', 1)">Next →</button>
-              </div>
-              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch1-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch1')">▶ Play Live</button><button type="button" class="btn" id="ch1-fav-btn" onclick="toggleCurrentFavorite('ch1')">Save Plate</button></div>
-            </div>
           </div>
         </div>
       </div>
@@ -1413,13 +1396,20 @@
               <span class="plate-corner-tag" id="ch2-stage-tag">Study 2.1</span>
               <span class="plate-corner-dim" id="ch2-stage-dim">May 2026</span>
             </div>
+            <div class="inspector-controls">
+              <div class="nav-pair">
+                <button type="button" class="btn" onclick="stepPlate('ch2', -1)">← Prev</button>
+                <button type="button" class="btn" onclick="stepPlate('ch2', 1)">Next →</button>
+              </div>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch2-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch2')">▶ Play Live</button><button type="button" class="btn" id="ch2-fav-btn" onclick="toggleCurrentFavorite('ch2')">Save Study</button></div>
+            </div>
           </div>
 
           <div class="inspector-notes">
             <div class="inspector-head">
               <span class="coord-label" id="ch2-note-loc">Bandipur · May 2026</span>
               <h3 class="inspector-title" id="ch2-note-title">Bandipur Lantern Streets</h3>
-              <p class="prose" id="ch2-note-desc">Loading study…</p>
+              <p class="prose" id="ch2-note-desc">Blue hour in Bandipur’s stone bazaar: the mountain sky is clocking out while the café bulbs clock in.</p>
             </div>
 
             <div class="field-note-box" id="ch2-field-note-box">
@@ -1437,14 +1427,6 @@
                 <dd id="ch2-note-source">May 2026 Night Walk</dd>
               </div>
             </dl>
-
-            <div class="inspector-controls">
-              <div class="nav-pair">
-                <button type="button" class="btn" onclick="stepPlate('ch2', -1)">← Prev</button>
-                <button type="button" class="btn" onclick="stepPlate('ch2', 1)">Next →</button>
-              </div>
-              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch2-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch2')">▶ Play Live</button><button type="button" class="btn" id="ch2-fav-btn" onclick="toggleCurrentFavorite('ch2')">Save Study</button></div>
-            </div>
           </div>
         </div>
       </div>
@@ -1502,13 +1484,20 @@
               <span class="plate-corner-tag" id="ch3-stage-tag">Plate I</span>
               <span class="plate-corner-dim" id="ch3-stage-dim">Feb 2026</span>
             </div>
+            <div class="inspector-controls">
+              <div class="nav-pair">
+                <button type="button" class="btn" onclick="stepPlate('ch3', -1)">← Prev</button>
+                <button type="button" class="btn" onclick="stepPlate('ch3', 1)">Next →</button>
+              </div>
+              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch3-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch3')">▶ Play Live</button><button type="button" class="btn" id="ch3-fav-btn" onclick="toggleCurrentFavorite('ch3')">Save Plate</button></div>
+            </div>
           </div>
 
           <div class="inspector-notes">
             <div class="inspector-head">
               <span class="coord-label" id="ch3-note-loc">February 2026 · Album Opener</span>
               <h3 class="inspector-title" id="ch3-note-title">Tabby Kitten Portrait</h3>
-              <p class="prose" id="ch3-note-desc">Loading plate…</p>
+              <p class="prose" id="ch3-note-desc">A bench-side tabby sparing me one wide-eyed glance—the frame that kicked off 2026.</p>
             </div>
 
             <div class="field-note-box" id="ch3-field-note-box">
@@ -1526,14 +1515,6 @@
                 <dd id="ch3-note-source">Close portrait</dd>
               </div>
             </dl>
-
-            <div class="inspector-controls">
-              <div class="nav-pair">
-                <button type="button" class="btn" onclick="stepPlate('ch3', -1)">← Prev</button>
-                <button type="button" class="btn" onclick="stepPlate('ch3', 1)">Next →</button>
-              </div>
-              <div style="display:flex;gap:var(--space-xs);flex-wrap:wrap;"><button type="button" class="btn" id="ch3-live-ctrl-btn" style="display:none;" onclick="toggleLivePlate('ch3')">▶ Play Live</button><button type="button" class="btn" id="ch3-fav-btn" onclick="toggleCurrentFavorite('ch3')">Save Plate</button></div>
-            </div>
           </div>
         </div>
       </div>
@@ -2817,6 +2798,8 @@
     });
 
     async function initApp() {
+      filterGuide(appState.ch3Filter || `all`);
+      renderAll();
       try {
         if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
           var saved = await window.notebookAppApi.getAppState();
