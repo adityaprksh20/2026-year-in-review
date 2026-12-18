@@ -512,6 +512,29 @@
     @container (max-width: 720px) {
       .inspector-grid {
         grid-template-columns: 1fr;
+        gap: var(--space-md);
+      }
+      .inspector-notes {
+        display: contents;
+      }
+      .plate-stage {
+        order: 1;
+      }
+      .inspector-controls {
+        order: 2;
+        padding-top: 0;
+        border-top: none;
+        padding-bottom: var(--space-sm);
+        border-bottom: var(--hairline);
+      }
+      .inspector-head {
+        order: 3;
+      }
+      .field-note-box {
+        order: 4;
+      }
+      .spec-list {
+        order: 5;
       }
     }
 
